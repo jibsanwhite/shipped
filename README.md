@@ -1,0 +1,83 @@
+# Shipped
+
+**La auditoría anual del builder indie.** Lo que planeaste, lo que construiste y lo que de verdad salió.
+
+Shipped convierte tus tableros de tareas y tus repos en una presentación de once diapositivas, sin adornos y sin métricas de vanidad. No mide cuánto trabajaste: mide cuánto cerró y cuánto sigue siendo una idea escrita en un tablero. Al final, el veredicto lo dan tus propios números.
+
+## Qué te dice
+
+- Cuántos frentes sostienes a la vez y en cuál estás poniendo la atención.
+- Qué porcentaje del mapa es idea sin tocar, y cuánto está realmente cerrado.
+- Qué proyecto está cerca de cierre y cuál lleva meses frenado por bloqueos.
+- Cuántas dependencias dibujaste (el trabajo invisible que sostiene todo).
+- Tu ritmo real: días y horas con commits, o la ausencia de ellos.
+
+Es incómoda a propósito. Sirve para cerrar ciclos, no para celebrar.
+
+## Cómo usarlo
+
+No hay build, ni dependencias, ni servidor.
+
+1. Clona el repo.
+2. Abre `index.html` en el navegador. Verás los datos de ejemplo.
+3. Para usar los tuyos, genera `datos.js` (abajo) y recarga.
+
+Para publicarlo en GitHub Pages solo hace falta activar Pages en la rama principal: es HTML plano.
+
+## Generar tus datos
+
+```bash
+python3 scripts/generar.py \
+  --mapas ./mapas \
+  --perfil ./perfil.json \
+  --git ./mi-proyecto --git ../otro \
+  --dias 365 \
+  --salida datos.js
+```
+
+- `--mapas`: carpeta con mapas en formato **trail/1** (`nodes`, `edges`, `status`). Los archivos que no sean trail/1 se ignoran; si hay copias del mismo mapa, gana la más reciente.
+- `--perfil`: datos de la persona (plantilla en `perfil.ejemplo.json`).
+- `--git`: ruta de un repo a escanear. Repetible.
+- `--dias`: ventana de commits hacia atrás.
+
+## Formato de datos
+
+`datos.js` es un archivo JS con un solo objeto:
+
+```js
+window.SHIPPED = {
+  version: 1,
+  year: 2026,
+  perfil: { nombre, rol, ciudad, frentes: [], tesis, foco },
+  tableros: [{
+    key, title, nodes, edges,
+    hecho, enCurso, idea, bloqueado,
+    hechos: ["título de cada casilla cerrada"]
+  }],
+  git: { repos, commits, top: [], dias, diaTop, horaTop }
+};
+```
+
+Todo lo demás —totales, porcentajes, madurez, veredictos y diagnóstico— se calcula en `app.js`. Si añades `diagnostico: [ ... ]` al objeto, se usa ese texto en lugar del generado.
+
+## Estructura
+
+```
+index.html            once diapositivas, sin lógica
+estilo.css            tema oscuro, móvil primero
+app.js                cálculos + navegación (teclado, swipe, botones)
+datos.ejemplo.js      conjunto ficticio para ver la app al instante
+scripts/generar.py    mapas trail/1 + repos git → datos.js
+```
+
+## Privacidad
+
+`datos.js` y `perfil.json` están en `.gitignore`: contienen nombres de proyectos, de negocios y actividad real. El repo publica el motor, no tus datos. Lo que subas a GitHub Pages es tu decisión y es visible para cualquiera.
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
+
+## Origen
+
+Nació como una vista de un solo uso sobre los tableros de un proyecto personal y se separó, porque el motor sirve para cualquiera que lleve sus proyectos en mapas de tareas.

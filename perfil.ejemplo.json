@@ -1,0 +1,8 @@
+{
+  "nombre": "Tu Nombre",
+  "rol": "Desarrolladora indie",
+  "ciudad": "Tu ciudad",
+  "frentes": ["app-lector", "api-pagos", "web"],
+  "tesis": "Un año de producto propio, sin equipo y sin excusas.",
+  "foco": "Abres pocos frentes y los llevas lejos. El tablero es donde se ve si es verdad."
+}

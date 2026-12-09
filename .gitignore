@@ -1,0 +1,11 @@
+# datos reales (nombres de proyectos y actividad personal)
+datos.js
+perfil.json
+
+# mapas locales
+mapas/
+
+# sistema
+.DS_Store
+__pycache__/
+*.pyc
