@@ -58,17 +58,29 @@ window.SHIPPED = {
 };
 ```
 
-Todo lo demás —totales, porcentajes, madurez, veredictos y diagnóstico— se calcula en `app.js`. Si añades `diagnostico: [ ... ]` al objeto, se usa ese texto en lugar del generado.
+Todo lo demás —totales, porcentajes, madurez, veredictos y diagnóstico— se calcula en `calculo.js`. Si añades `diagnostico: [ ... ]` al objeto, se usa ese texto en lugar del generado.
 
 ## Estructura
 
 ```
 index.html            once diapositivas, sin lógica
 estilo.css            tema oscuro, móvil primero
-app.js                cálculos + navegación (teclado, swipe, botones)
+calculo.js            lógica pura: porcentajes, madurez, agregados, veredictos, validación
+app.js                pinta y navega (teclado, swipe, botones)
 datos.ejemplo.js      conjunto ficticio para ver la app al instante
 scripts/generar.py    mapas trail/1 + repos git → datos.js
+tests/                19 pruebas con node --test (cálculo, datos, generador)
+docs/esquema.md       formato de datos campo por campo
 ```
+
+## Pruebas
+
+```bash
+npm run check   # sintaxis
+npm test        # 19 pruebas; las del generador necesitan python3 y git
+```
+
+Todo pasa en CI sobre Node 20 y 22 en cada push y pull request. La lógica de negocio vive en `calculo.js` precisamente para poder probarla sin navegador: si añades una métrica, va ahí con su prueba.
 
 ## Privacidad
 

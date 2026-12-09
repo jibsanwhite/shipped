@@ -167,6 +167,10 @@ ol.diag li{
 .btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.4; cursor:default}
 .hint{text-align:center; font-size:11px; color:#6c748a}
+.btn:focus-visible, .btn.go:focus-visible{outline:2px solid var(--acc); outline-offset:3px}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important}
+}
 
 @media (max-height:700px){
   .orb{width:96px;height:96px;font-size:28px}

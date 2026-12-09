@@ -1,0 +1,109 @@
+/* Shipped — Lógica pura de cálculo, agregación y validación.
+   Sin dependencias de DOM; 100% testeable con node --test. */
+
+function pct(t) {
+  var nodes = t.nodes || 0;
+  var hecho = t.hecho || 0;
+  return nodes ? Math.round(100 * hecho / nodes) : 0;
+}
+
+/* Madurez: 70 % de lo cerrado + 30 % de lo que no está bloqueado. */
+function madurez(t) {
+  var nodes = t.nodes || 0;
+  var bloqueado = t.bloqueado || 0;
+  var libre = nodes ? 100 * (nodes - bloqueado) / nodes : 100;
+  return Math.round(0.7 * pct(t) + 0.3 * libre);
+}
+
+function veredicto(t, totalNodos) {
+  var p = pct(t);
+  var bloqueado = t.bloqueado || 0;
+  var enCurso = t.enCurso || 0;
+  var nodes = t.nodes || 0;
+  if (bloqueado > 0 && bloqueado >= enCurso) {
+    return 'Frenado: ' + bloqueado + ' casilla' + (bloqueado === 1 ? '' : 's') + ' bloqueada' + (bloqueado === 1 ? '' : 's') + '.';
+  }
+  if (enCurso === 0 && p === 0) {
+    return 'Parado: nada en curso, todo en idea.';
+  }
+  if (p >= 60) {
+    return 'Cerca de cierre: es donde rinde seguir empujando.';
+  }
+  if (totalNodos && nodes / totalNodos > 0.3) {
+    return 'Mapa grande: mucho plan frente a lo cerrado.';
+  }
+  return 'Avance parejo, sin picos.';
+}
+
+function diagnostico(D, agg) {
+  var out = [];
+  var ratioIdea = agg.ratioIdea || 0;
+  if (ratioIdea >= 30) {
+    out.push(ratioIdea + '% de tu mapa son ideas sin tocar. Escribes mucho y ejecutas menos.');
+  }
+  var abiertas = (agg.curso || 0) + (agg.idea || 0);
+  var hecho = agg.hecho || 0;
+  if (abiertas > hecho) {
+    out.push(abiertas + ' abiertas frente a ' + hecho + ' cerradas: abres tareas más rápido de lo que cierras.');
+  }
+  var bloqueado = agg.bloqueado || 0;
+  if (bloqueado > 0) {
+    out.push(bloqueado + ' bloqueo' + (bloqueado === 1 ? '' : 's') + ' activo' + (bloqueado === 1 ? '' : 's') + '. Cada uno frena todo lo que cuelga de él.');
+  }
+  var g = D.git || {};
+  if (g.commits !== undefined && g.repos) {
+    var porRepo = g.commits / g.repos;
+    if (porRepo < 10) {
+      out.push('Solo ' + g.commits + ' commits en ' + g.repos + ' repos: tu trabajo vive en tableros, no en código versionado.');
+    }
+  }
+  if (agg.avanzado && agg.avanzado.pct >= 60 && agg.tableros > 1) {
+    out.push('Un solo tablero concentra el cierre («' + agg.avanzado.title + '», ' + agg.avanzado.pct + '%). El resto no tiene dueño claro.');
+  }
+  if (!out.length) {
+    out.push('Números parejos: nada urgente, nada roto. Sigue cerrando.');
+  }
+  return out.slice(0, 5);
+}
+
+function agregar(tableros) {
+  var list = tableros || [];
+  var agg = { hecho: 0, curso: 0, idea: 0, bloqueado: 0, totalNodos: 0, totalAristas: 0, tableros: list.length };
+  list.forEach(function (t) {
+    agg.hecho += (t.hecho || 0);
+    agg.curso += (t.enCurso || 0);
+    agg.idea += (t.idea || 0);
+    agg.bloqueado += (t.bloqueado || 0);
+    agg.totalNodos += (t.nodes || 0);
+    agg.totalAristas += (t.edges || 0);
+  });
+  agg.pctHecho = agg.totalNodos ? Math.round(100 * agg.hecho / agg.totalNodos) : 0;
+  agg.ratioIdea = agg.totalNodos ? Math.round(100 * agg.idea / agg.totalNodos) : 0;
+
+  var clon = list.slice();
+  var mayor = clon.slice().sort(function (a, b) { return (b.nodes || 0) - (a.nodes || 0); })[0];
+  var tejido = clon.slice().sort(function (a, b) { return (b.edges || 0) - (a.edges || 0); })[0];
+  var avanzado = clon.slice().sort(function (a, b) { return pct(b) - pct(a); })[0];
+
+  agg.grande = mayor ? { title: mayor.title, nodes: mayor.nodes } : null;
+  agg.enredado = tejido ? { title: tejido.title, edges: tejido.edges } : null;
+  agg.avanzado = avanzado ? { title: avanzado.title, pct: pct(avanzado), hecho: avanzado.hecho, nodes: avanzado.nodes } : null;
+  return agg;
+}
+
+function validarDatos(D) {
+  if (!D || typeof D !== 'object') return 'D no es un objeto válido.';
+  if (!Array.isArray(D.tableros)) return 'D.tableros debe ser un array.';
+  for (var i = 0; i < D.tableros.length; i++) {
+    var t = D.tableros[i];
+    if (!t || typeof t !== 'object') return 'Tablero ' + i + ' inválido.';
+    if (typeof t.title !== 'string') return 'Tablero ' + i + ' sin título string.';
+  }
+  return null;
+}
+
+if (typeof window !== 'undefined') {
+  window.Calculo = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos };
+} else if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos };
+}

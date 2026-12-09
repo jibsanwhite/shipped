@@ -1,0 +1,25 @@
+name: Propuesta
+description: Una diapositiva, una métrica o una mejora del generador.
+labels: [propuesta]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué falta o qué sobra
+      description: Describe la situación, no la solución todavía.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Tu propuesta
+      description: Cómo lo resolverías y dónde tocaría (calculo.js, app.js, generar.py…).
+  - type: dropdown
+    id: alcance
+    attributes:
+      label: Alcance
+      options:
+        - Solo la app (HTML/CSS/JS)
+        - Calculos y agregados
+        - Generador de datos
+        - Documentación
