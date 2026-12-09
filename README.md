@@ -30,15 +30,24 @@ Para publicarlo en GitHub Pages solo hace falta activar Pages en la rama princip
 python3 scripts/generar.py \
   --mapas ./mapas \
   --perfil ./perfil.json \
+  --md ROADMAP.md \
+  --github owner/repo --por-hito \
   --git ./mi-proyecto --git ../otro \
   --dias 365 \
   --salida datos.js
 ```
 
 - `--mapas`: carpeta con mapas en formato **trail/1** (`nodes`, `edges`, `status`). Los archivos que no sean trail/1 se ignoran; si hay copias del mismo mapa, gana la más reciente.
+- `--md`: un archivo `.md` o una carpeta. Cada lista de tareas (`- [x]` hecho, `- [ ]` idea) se vuelve un tablero. Repetible.
+- `--github`: repo público `owner/nombre`. Cada issue es una casilla: cerrado = hecho, etiqueta `blocked` = bloqueado, `in progress` / `wip` = en curso. Repetible.
+- `--por-hito`: con `--github`, un tablero por hito en lugar de uno por repo.
 - `--perfil`: datos de la persona (plantilla en `perfil.ejemplo.json`).
-- `--git`: ruta de un repo a escanear. Repetible.
+- `--git`: ruta de un repo a escanear para el ritmo. Repetible.
 - `--dias`: ventana de commits hacia atrás.
+
+Las tres fuentes se pueden combinar y se unen por clave: si dos traen la misma, gana la primera (`mapas`, luego `markdown`, luego `github`) y se avisa por consola.
+
+Para la API de GitHub funciona un token en `GITHUB_TOKEN` o `GH_TOKEN`. Sin token hay 60 peticiones por hora, suficiente para un repo pequeño; los repos con miles de issues lo agotan.
 
 ## Formato de datos
 

@@ -32,5 +32,5 @@ jobs:
       - name: Sintaxis
         run: npm run check
 
-      - name: Pruebas
+      - name: Pruebas (JS y Python)
         run: npm test

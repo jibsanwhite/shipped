@@ -73,3 +73,36 @@ El generador lee archivos `{ format: "trail/1", key, title, nodes, edges }` y cu
 | `bloqueado` | `bloqueado` |
 
 Los archivos que no declaren `format: "trail/1"` se ignoran. Si hay dos copias de la misma `key` (por ejemplo en `respaldos/`), gana la de fecha de modificación más reciente.
+
+## De Markdown a tablero
+
+Cada archivo `.md` con casillas se convierte en un tablero. La clave sale del nombre del archivo y el título del primer `# encabezado`.
+
+```markdown
+# Lanzamiento
+- [x] Dominio y despliegue
+- [ ] Página de precios
+```
+
+| En el Markdown | campo |
+| --- | --- |
+| `- [x]` o `- [X]` | `hecho` (+ título en `hechos`) |
+| `- [ ]` | `idea` |
+| cualquier otra línea | se ignora |
+
+`enCurso`, `bloqueado` y `edges` quedan en 0: el Markdown no los expresa.
+
+## De GitHub a tablero
+
+Con `--github owner/repo`, cada issue es una casilla. Los pull requests se descartan.
+
+| En GitHub | campo |
+| --- | --- |
+| issue cerrado | `hecho` (+ título, del más reciente al más antiguo) |
+| etiqueta `blocked`, `bloqueado`, `on hold`, `waiting` | `bloqueado` |
+| etiqueta `in progress`, `wip`, `doing`, `en curso` | `enCurso` |
+| resto de issues abiertos | `idea` |
+
+Con `--por-hito`, se genera un tablero por hito (`owner-repo~titulo-del-hito`) y los issues sin hito van a `owner-repo~sin-hito`. Los hitos salen del campo `milestone` de cada issue, así que no hace falta una petición extra.
+
+`edges` queda en 0: la API de issues no declara dependencias. La app oculta la línea de "el más tejido" cuando el total es cero, para no inventar un dato.

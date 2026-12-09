@@ -81,7 +81,12 @@
     /* tableros */
     $('#s2n').textContent = agg.tableros;
     $('#s2e').textContent = agg.totalAristas;
-    $('#enredado').textContent = agg.enredado ? agg.enredado.title + ' (' + agg.enredado.edges + ')' : '—';
+    if (agg.totalAristas > 0 && agg.enredado) {
+      $('#enredado').textContent = agg.enredado.title + ' (' + agg.enredado.edges + ')';
+    } else {
+      /* Fuentes como issues o Markdown no traen dependencias: no inventar una. */
+      $('#enredado').closest('p').style.display = 'none';
+    }
     var maxN = Math.max.apply(null, tableros.map(function (t) { return t.nodes || 0; }).concat([1]));
     $('#barras').innerHTML = tableros.map(function (t) {
       return '<div class="bar"><div class="t" title="' + esc(t.title) + '">' + esc(t.title) + '</div>' +

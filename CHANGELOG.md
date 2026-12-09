@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.2.0 — 2026-12-09
+
+- **Fuente GitHub** (`--github owner/repo`): cada issue es una casilla; cerrado = hecho, etiquetas de bloqueo y de trabajo en curso se mapean solas. Con `--por-hito`, un tablero por hito.
+- **Fuente Markdown** (`--md archivo.md` o carpeta): las listas `- [ ]` / `- [x]` de un `ROADMAP.md` se vuelven un tablero.
+- Las tres fuentes se combinan y se unen por clave, avisando de los duplicados.
+- 11 pruebas nuevas en Python (`tests/test_generar.py`) con la API simulada: etiquetas, paginación, exclusión de pull requests, agrupación por hito y Markdown.
+- La app oculta "el más tejido" cuando no hay dependencias declaradas, en lugar de mostrar 0.
+
 ## 1.1.0 — 2026-12-09
 
 - **Cálculos aparte** (`calculo.js`): madurez, agregados, agregados derivados, veredictos y diagnóstico salen de `app.js`. La app solo pinta y navega; la lógica se prueba sin navegador.
