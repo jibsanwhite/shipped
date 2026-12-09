@@ -2,6 +2,8 @@
 
 **La auditoría anual del builder indie.** Lo que planeaste, lo que construiste y lo que de verdad salió.
 
+![Shipped: once diapositivas que contrastan lo que planeaste con lo que de verdad cerraste](docs/capturas/portada.jpg)
+
 Shipped convierte tus tableros de tareas y tus repos en una presentación de once diapositivas, sin adornos y sin métricas de vanidad. No mide cuánto trabajaste: mide cuánto cerró y cuánto sigue siendo una idea escrita en un tablero. Al final, el veredicto lo dan tus propios números.
 
 ## Qué te dice
@@ -13,6 +15,8 @@ Shipped convierte tus tableros de tareas y tus repos en una presentación de onc
 - Tu ritmo real: días y horas con commits, o la ausencia de ellos.
 
 Es incómoda a propósito. Sirve para cerrar ciclos, no para celebrar.
+
+![Tres de las once diapositivas: estado real, lo que está frenado y trabajo invisible](docs/capturas/diapositivas.jpg)
 
 ## Cómo usarlo
 
@@ -48,6 +52,8 @@ python3 scripts/generar.py \
 Las tres fuentes se pueden combinar y se unen por clave: si dos traen la misma, gana la primera (`mapas`, luego `markdown`, luego `github`) y se avisa por consola.
 
 Para la API de GitHub funciona un token en `GITHUB_TOKEN` o `GH_TOKEN`. Sin token hay 60 peticiones por hora, suficiente para un repo pequeño; los repos con miles de issues lo agotan.
+
+![Tres fuentes (mapas trail/1, listas en Markdown e issues de GitHub) pasan por generar.py a un solo datos.js, y de ahí a las diapositivas](docs/capturas/fuentes.jpg)
 
 ## Formato de datos
 
@@ -102,3 +108,5 @@ MIT. Ver [LICENSE](LICENSE).
 ## Origen
 
 Nació como una vista de un solo uso sobre los tableros de un proyecto personal y se separó, porque el motor sirve para cualquiera que lleve sus proyectos en mapas de tareas.
+
+El formato de once diapositivas viene de [DEV Wrapped 2026](https://dev.to/hemapriya_kanagala/dev-wrapped-2026-a-little-year-end-surprise-for-our-community-16la), un proyecto de la comunidad de dev.to hecho por Hemapriya Kanagala, que a su vez parte de Spotify Wrapped. Shipped no comparte código con ninguno de los dos.
