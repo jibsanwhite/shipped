@@ -158,6 +158,11 @@ ol.diag li{
   background:rgba(0,0,0,.14);
 }
 .counter{font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums}
+.latido{font-size:10.5px; color:#5f6779; letter-spacing:.02em; margin-right:auto}
+.latido.vivo{color:#5f6779}
+.latido.vivo::before{content:"● "; color:#3f9d6a}
+.latido.malo{color:var(--bad)}
+.latido.malo::before{content:"● "; color:var(--bad)}
 .btns{display:flex; gap:8px}
 .btn{
   border:0; border-radius:99px; padding:10px 16px; font-size:13px; font-family:inherit;

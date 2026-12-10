@@ -22,6 +22,13 @@
       .replace(/'/g, '&#39;');
   }
 
+  function latir(texto, clase) {
+    var el = $('#latido');
+    if (!el) return;
+    el.textContent = texto || '';
+    el.className = 'latido' + (clase ? ' ' + clase : '');
+  }
+
   function error(msg) {
     document.body.innerHTML = '<p style="padding:24px;font-family:system-ui;line-height:1.5">' + esc(msg) + '</p>';
   }
@@ -239,6 +246,7 @@
       }));
       estado.fallos = 0;
       var hora = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+      latir('en vivo · ' + hora, 'vivo');
       if (firma === estado.firma) {
         $('#fuente').textContent = 'En vivo desde Trail · sin cambios desde las ' + hora + '.';
         return;
@@ -250,6 +258,7 @@
       $('#fuente').textContent = 'En vivo desde Trail · actualizado a las ' + hora + '.';
     }).catch(function () {
       estado.fallos++;
+      latir('sin conexión con Trail', 'malo');
       if (estado.fallos >= 1) {
         $('#fuente').textContent = 'Sin respuesta de Trail: se muestra el último dato guardado.';
       }
@@ -271,6 +280,7 @@
     var base = typeof D.vivo === 'string' ? D.vivo : '';
     if (!base || location.protocol === 'file:') return;
 
+    latir('conectando…', '');
     sincronizar(show, base);
     setInterval(function () { if (!document.hidden) sincronizar(show, base); }, 25000);
     addEventListener('focus', function () { sincronizar(show, base); });
