@@ -223,7 +223,10 @@
           .then(function (mapa) { return C.desdeTrail(mapa, b.key); })
           .catch(function () { return null; });
       })).then(function (tableros) {
-        return tableros.filter(function (t) { return t && t.nodes > 0; });
+        var fuera = estado.D.excluir || [];
+        return tableros.filter(function (t) {
+          return t && t.nodes > 0 && fuera.indexOf(t.key) === -1;
+        });
       });
     });
   }

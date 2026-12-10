@@ -45,6 +45,7 @@ python3 scripts/generar.py \
 - `--md`: un archivo `.md` o una carpeta. Cada lista de tareas (`- [x]` hecho, `- [ ]` idea) se vuelve un tablero. Repetible.
 - `--github`: repo público `owner/nombre`. Cada issue es una casilla: cerrado = hecho, etiqueta `blocked` = bloqueado, `in progress` / `wip` = en curso. Repetible.
 - `--por-hito`: con `--github`, un tablero por hito en lugar de uno por repo.
+- `--excluir clave`: omite un tablero por su clave (por ejemplo el mapa `ejemplo` de Trail). Repetible; también se respeta en el modo en vivo.
 - `--perfil`: datos de la persona (plantilla en `perfil.ejemplo.json`).
 - `--git`: ruta de un repo a escanear para el ritmo. Repetible.
 - `--dias`: ventana de commits hacia atrás.

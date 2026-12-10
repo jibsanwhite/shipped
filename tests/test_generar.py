@@ -152,6 +152,17 @@ class PruebasUnir(unittest.TestCase):
         self.assertEqual([t["key"] for t in out], ["b", "a"])
 
 
+class PruebasExcluir(unittest.TestCase):
+    def test_quita_claves_y_deja_el_resto(self):
+        tableros = [{"key": "ejemplo", "nodes": 3}, {"key": "real", "nodes": 20}]
+        self.assertEqual([t["key"] for t in generar.excluir(tableros, ["ejemplo"])], ["real"])
+
+    def test_sin_claves_no_toca_nada(self):
+        tableros = [{"key": "a", "nodes": 1}]
+        self.assertEqual(generar.excluir(tableros, []), tableros)
+        self.assertEqual(generar.excluir(tableros, None), tableros)
+
+
 class PruebasSlug(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(generar.slug("ana/app"), "ana-app")

@@ -26,7 +26,8 @@ window.SHIPPED = {
     horaTop: "22"
   },
   diagnostico: ["texto libre"], // opcional: sustituye el generado
-  vivo: "/trail/api"            // opcional: base de la API para actualizarse sola
+  vivo: "/trail/api",           // opcional: base de la API para actualizarse sola
+  excluir: ["ejemplo"]          // opcional: claves que no cuentan
 };
 ```
 

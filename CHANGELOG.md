@@ -5,6 +5,7 @@
 - **Modo en vivo**: con `"vivo": "/trail/api"` en `datos.js`, la app pide los tableros a la API de Trail al abrir y cada 25 s, repinta sin recargar y conserva la diapositiva. Si la API no responde, sigue con el último dato guardado y lo dice.
 - `--vivo` en el generador para escribir ese campo.
 - `calculo.js` gana `desdeTrail(mapa)`: misma conversión de un mapa `trail/1` que el generador, pero en el navegador. Con 4 pruebas nuevas (23 en total).
+- `--excluir clave`: omite tableros por clave, también durante la sincronización en vivo.
 - La app separa pintar de navegar (`contenido()` y `navegacion()`), requisito para repintar sin perder la diapositiva actual.
 
 ## 1.2.0 — 2026-12-09

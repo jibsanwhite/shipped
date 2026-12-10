@@ -263,6 +263,14 @@ def git_de(repos, dias):
 
 
 # ---------------------------------------------------------------- main
+def excluir(tableros, claves):
+    """Quita tableros por clave (ej. el mapa de ejemplo de Trail)."""
+    fuera = {str(c).strip() for c in claves or [] if str(c).strip()}
+    if not fuera:
+        return tableros
+    return [t for t in tableros if t["key"] not in fuera]
+
+
 def unir(fuentes):
     """Junta tableros de varias fuentes; ante clave repetida, gana la primera."""
     vistos, salida = set(), []
@@ -283,6 +291,7 @@ def main():
     p.add_argument("--md", action="append", default=[], help="archivo .md o carpeta (repetible)")
     p.add_argument("--github", action="append", default=[], help="owner/repo (repetible)")
     p.add_argument("--por-hito", action="store_true", help="un tablero por hito en cada --github")
+    p.add_argument("--excluir", action="append", default=[], help="clave de tablero a omitir (repetible)")
     p.add_argument("--perfil")
     p.add_argument("--git", action="append", default=[])
     p.add_argument("--dias", type=int, default=365)
@@ -307,6 +316,7 @@ def main():
         ("markdown", leer_md(a.md)),
         ("github", tableros_github),
     ])
+    tableros = excluir(tableros, a.excluir)
 
     datos = {
         "version": 1,
@@ -317,6 +327,8 @@ def main():
     }
     if a.vivo:
         datos["vivo"] = a.vivo
+    if a.excluir:
+        datos["excluir"] = list(a.excluir)
     with open(a.salida, "w", encoding="utf-8") as f:
         f.write("window.SHIPPED = ")
         json.dump(datos, f, ensure_ascii=False, indent=2)
