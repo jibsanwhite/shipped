@@ -1,6 +1,6 @@
 {
   "name": "shipped",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Auditoría anual del builder indie: lo que planeaste, lo que construiste y lo que de verdad salió. Once diapositivas desde tus mapas trail/1 y tus repos, sin build ni dependencias.",
   "license": "MIT",
   "private": true,

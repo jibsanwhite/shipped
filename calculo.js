@@ -102,8 +102,44 @@ function validarDatos(D) {
   return null;
 }
 
+/* Convierte un mapa trail/1 (tal como lo devuelve la API de Trail) en tablero.
+   Misma regla que scripts/generar.py: el cerrado más reciente primero. */
+function desdeTrail(mapa, clavePorDefecto) {
+  if (!mapa || !Array.isArray(mapa.nodes)) return null;
+  var nodos = mapa.nodes;
+  var cuenta = { hecho: 0, 'en-curso': 0, idea: 0, bloqueado: 0 };
+  var cerrados = [];
+  var conFecha = false;
+  for (var i = 0; i < nodos.length; i++) {
+    var n = nodos[i] || {};
+    var estado = n.status || 'idea';
+    if (cuenta[estado] !== undefined) cuenta[estado]++;
+    if (estado === 'hecho') {
+      var fecha = String(n.closedAt || n.updatedAt || '');
+      if (fecha) conFecha = true;
+      cerrados.push({ titulo: n.title || '', fecha: fecha });
+    }
+  }
+  if (conFecha) {
+    cerrados.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
+  } else {
+    cerrados.reverse();
+  }
+  return {
+    key: mapa.key || clavePorDefecto || 'sin-clave',
+    title: mapa.title || mapa.key || clavePorDefecto || 'sin título',
+    nodes: nodos.length,
+    edges: (mapa.edges || []).length,
+    hecho: cuenta.hecho,
+    enCurso: cuenta['en-curso'],
+    idea: cuenta.idea,
+    bloqueado: cuenta.bloqueado,
+    hechos: cerrados.map(function (c) { return c.titulo; })
+  };
+}
+
 if (typeof window !== 'undefined') {
-  window.Calculo = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos };
+  window.Calculo = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos, desdeTrail: desdeTrail };
 } else if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos };
+  module.exports = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos, desdeTrail: desdeTrail };
 }

@@ -287,6 +287,7 @@ def main():
     p.add_argument("--git", action="append", default=[])
     p.add_argument("--dias", type=int, default=365)
     p.add_argument("--salida", default="datos.js")
+    p.add_argument("--vivo", help="URL base de la API de Trail para que la app se actualice sola (ej. /trail/api)")
     p.add_argument("--year", type=int, default=dt.date.today().year)
     a = p.parse_args()
 
@@ -314,6 +315,8 @@ def main():
         "tableros": tableros,
         "git": git_de(a.git, a.dias),
     }
+    if a.vivo:
+        datos["vivo"] = a.vivo
     with open(a.salida, "w", encoding="utf-8") as f:
         f.write("window.SHIPPED = ")
         json.dump(datos, f, ensure_ascii=False, indent=2)

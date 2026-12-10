@@ -94,3 +94,47 @@ test('validarDatos: acepta lo correcto y explica lo roto', () => {
   assert.match(C.validarDatos({ tableros: [{}] }), /sin título/);
   assert.match(C.validarDatos({ tableros: [null] }), /inválido/);
 });
+
+test('desdeTrail: cuenta estados y flechas como el generador', () => {
+  const mapa = {
+    format: 'trail/1', key: 'k', title: 'Mapa K',
+    nodes: [
+      { id: 'a', status: 'hecho', title: 'primera', closedAt: '2026-01-01' },
+      { id: 'b', status: 'hecho', title: 'segunda', closedAt: '2026-06-01' },
+      { id: 'c', status: 'en-curso', title: 'en marcha' },
+      { id: 'd', status: 'idea', title: 'idea' },
+      { id: 'e', status: 'bloqueado', title: 'frenada' },
+    ],
+    edges: [{ id: 'e1', from: 'b', to: 'a' }, { id: 'e2', from: 'c', to: 'b' }],
+  };
+  const t = C.desdeTrail(mapa);
+  assert.equal(t.key, 'k');
+  assert.equal(t.title, 'Mapa K');
+  assert.equal(t.nodes, 5);
+  assert.equal(t.edges, 2);
+  assert.equal(t.hecho, 2);
+  assert.equal(t.enCurso, 1);
+  assert.equal(t.idea, 1);
+  assert.equal(t.bloqueado, 1);
+  assert.deepEqual(t.hechos, ['segunda', 'primera']);
+});
+
+test('desdeTrail: sin fechas mantiene el orden inverso del mapa', () => {
+  const t = C.desdeTrail({ key: 'k', nodes: [
+    { status: 'hecho', title: 'uno' },
+    { status: 'hecho', title: 'dos' },
+  ], edges: [] });
+  assert.deepEqual(t.hechos, ['dos', 'uno']);
+});
+
+test('desdeTrail: un nodo sin estado cuenta como idea, como en el generador', () => {
+  const t = C.desdeTrail({ key: 'k', nodes: [{ status: 'raro' }, {}], edges: [] });
+  assert.equal(t.nodes, 2);
+  assert.equal(t.idea, 1);
+  assert.equal(t.hecho + t.enCurso + t.idea + t.bloqueado, 1);
+});
+
+test('desdeTrail: mapa inválido devuelve null', () => {
+  assert.equal(C.desdeTrail(null), null);
+  assert.equal(C.desdeTrail({ nodes: 'no es array' }), null);
+});

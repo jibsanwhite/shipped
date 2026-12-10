@@ -25,7 +25,8 @@ window.SHIPPED = {
     diaTop: "2026-11-27",
     horaTop: "22"
   },
-  diagnostico: ["texto libre"]  // opcional: sustituye el generado
+  diagnostico: ["texto libre"], // opcional: sustituye el generado
+  vivo: "/trail/api"            // opcional: base de la API para actualizarse sola
 };
 ```
 

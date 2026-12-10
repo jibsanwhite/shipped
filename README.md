@@ -97,6 +97,20 @@ npm test        # 19 pruebas; las del generador necesitan python3 y git
 
 Todo pasa en CI sobre Node 20 y 22 en cada push y pull request. La lógica de negocio vive en `calculo.js` precisamente para poder probarla sin navegador: si añades una métrica, va ahí con su prueba.
 
+## Modo en vivo
+
+Si `datos.js` lleva un campo `vivo` con la base de la API de Trail, la app deja de
+ser una foto fija: pide los tableros a esa API al abrir y cada 25 segundos, y
+repinta sin recargar la página. La diapositiva de cierre dice cuándo actualizó.
+
+```js
+window.SHIPPED = { /* … */ vivo: "/trail/api" };
+```
+
+Se activa al generar: `python3 scripts/generar.py … --vivo /trail/api`. Necesita
+servirse desde el mismo origen que la API; si se abre como archivo (`file://`) o
+la API no responde, la app sigue mostrando el último dato guardado en `datos.js`.
+
 ## Privacidad
 
 `datos.js` y `perfil.json` están en `.gitignore`: contienen nombres de proyectos, de negocios y actividad real. El repo publica el motor, no tus datos. Lo que subas a GitHub Pages es tu decisión y es visible para cualquiera.
