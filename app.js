@@ -117,6 +117,29 @@
       ['Bloqueado', agg.bloqueado, 'var(--bad)']
     ].map(function (r) { return '<div><i style="background:' + r[2] + '"></i>' + esc(r[0]) + '<b>' + r[1] + '</b></div>'; }).join('');
 
+    /* aprendizaje: los cursos no son proyectos */
+    var cursos = Array.isArray(D.cursos) ? D.cursos : [];
+    var agc = C.agregarCursos(cursos);
+    if ($('#cursos')) {
+      if (!cursos.length) {
+        $('#cursos').innerHTML = '<p class="lead center">Sin cursos registrados este año.</p>';
+        $('#sCursos').textContent = '';
+      } else {
+        $('#cursos').innerHTML = cursos.map(function (c) {
+          var r = C.resumenCurso(c);
+          return '<div class="proj">' +
+            '<div class="top"><span class="name" title="' + esc(c.title) + '">' + esc(c.title) + '</span>' +
+            '<span class="score">' + r.pct + '%</span></div>' +
+            '<div class="track"><div class="fill" data-w="' + r.pct + '"></div></div>' +
+            '<div class="verdict">' + r.practicasHechas + ' de ' + r.practicas + ' prácticas hechas · ' +
+            r.modulos + ' módulos · ' + r.auto + ' se comprueban solas</div>' +
+            '</div>';
+        }).join('');
+        $('#sCursos').textContent = agc.cursos + (agc.cursos === 1 ? ' curso' : ' cursos') +
+          ', ' + agc.practicas + ' prácticas, ' + agc.hechas + ' cerradas. Aprender no suma proyectos: suma criterio.';
+      }
+    }
+
     /* el más avanzado */
     if (agg.avanzado) {
       var tablaAv = tableros.filter(function (t) { return t.title === agg.avanzado.title; })[0];
@@ -222,28 +245,59 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
+  /* Devuelve tableros y cursos por separado: un mapa con mode "course"
+     no es un proyecto, va a la diapositiva de aprendizaje. */
   function tablerosEnVivo(base) {
     return pedir(base + '/boards').then(function (r) {
       var lista = (r && r.boards) || [];
       return Promise.all(lista.map(function (b) {
         return pedir(base + '/boards/' + encodeURIComponent(b.key))
-          .then(function (mapa) { return C.desdeTrail(mapa, b.key); })
+          .then(function (mapa) {
+            if (!mapa) return null;
+            if (mapa.mode === 'course') {
+              return { curso: {
+                key: mapa.key || b.key,
+                title: mapa.title || b.key,
+                mode: 'course',
+                nodos: (mapa.nodes || []).map(function (n) {
+                  return {
+                    title: (n && n.title) || '',
+                    status: (n && n.status) || 'idea',
+                    kind: (n && n.kind) || '',
+                    verify: (n && n.verify) || ''
+                  };
+                })
+              } };
+            }
+            var t = C.desdeTrail(mapa, b.key);
+            return t ? { tablero: t } : null;
+          })
           .catch(function () { return null; });
-      })).then(function (tableros) {
+      })).then(function (items) {
         var fuera = estado.D.excluir || [];
-        return tableros.filter(function (t) {
-          return t && t.nodes > 0 && fuera.indexOf(t.key) === -1;
+        var tableros = [], cursos = [];
+        items.forEach(function (it) {
+          if (!it) return;
+          if (it.curso) { cursos.push(it.curso); return; }
+          if (it.tablero && it.tablero.nodes > 0 && fuera.indexOf(it.tablero.key) === -1) tableros.push(it.tablero);
         });
+        return { tableros: tableros, cursos: cursos };
       });
     });
   }
 
   function sincronizar(show, base) {
-    tablerosEnVivo(base).then(function (tableros) {
-      if (!tableros.length) return;
-      var firma = JSON.stringify(tableros.map(function (t) {
-        return [t.key, t.nodes, t.hecho, t.enCurso, t.idea, t.bloqueado, t.edges];
-      }));
+    tablerosEnVivo(base).then(function (datos) {
+      var tableros = datos.tableros, cursos = datos.cursos;
+      if (!tableros.length && !cursos.length) return;
+      var firma = JSON.stringify({
+        tableros: tableros.map(function (t) {
+          return [t.key, t.nodes, t.hecho, t.enCurso, t.idea, t.bloqueado, t.edges];
+        }),
+        cursos: cursos.map(function (c) {
+          return [c.key, (c.nodos || []).map(function (n) { return n.status; }).join('')];
+        })
+      });
       estado.fallos = 0;
       var hora = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
       latir('en vivo · ' + hora, 'vivo');
@@ -252,7 +306,9 @@
         return;
       }
       estado.firma = firma;
-      estado.D = Object.assign({}, estado.D, { tableros: tableros });
+      var nuevo = Object.assign({}, estado.D, { tableros: tableros });
+      if (cursos.length) nuevo.cursos = cursos;
+      estado.D = nuevo;
       contenido(estado.D);
       animar();
       $('#fuente').textContent = 'En vivo desde Trail · actualizado a las ' + hora + '.';

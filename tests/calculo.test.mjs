@@ -138,3 +138,45 @@ test('desdeTrail: mapa inválido devuelve null', () => {
   assert.equal(C.desdeTrail(null), null);
   assert.equal(C.desdeTrail({ nodes: 'no es array' }), null);
 });
+
+test('desdeTrail: un curso se marca como curso, no como tablero', () => {
+  const t = C.desdeTrail({ key: 'c', mode: 'course', nodes: [], edges: [] });
+  assert.equal(t.modo, 'course');
+  const n = C.desdeTrail({ key: 'n', nodes: [], edges: [] });
+  assert.equal(n.modo, 'board');
+});
+
+test('resumenCurso: separa módulos de prácticas y cuenta las que se comprueban solas', () => {
+  const c = { title: 'Curso', nodos: [
+    { kind: 'modulo', status: 'hecho', verify: '' },
+    { kind: '', status: 'hecho', verify: 'file:x' },
+    { kind: '', status: 'idea', verify: 'ai:y' },
+    { kind: '', status: 'idea', verify: '' },
+  ] };
+  const r = C.resumenCurso(c);
+  assert.equal(r.modulos, 1);
+  assert.equal(r.practicas, 3);
+  assert.equal(r.hechas, 2);
+  assert.equal(r.practicasHechas, 1);
+  assert.equal(r.auto, 2);
+  // 1 de 3 prácticas: el módulo hecho no infla el porcentaje
+  assert.equal(r.pct, 33);
+});
+
+test('agregarCursos: los cursos no entran en agregar() de proyectos', () => {
+  const cursos = [{ title: 'A', nodos: [{ kind: 'modulo' }, { kind: '', status: 'hecho', verify: 'file:x' }] }];
+  const agc = C.agregarCursos(cursos);
+  assert.equal(agc.cursos, 1);
+  assert.equal(agc.modulos, 1);
+  assert.equal(agc.practicas, 1);
+  assert.equal(agc.hechas, 1);
+  assert.equal(agc.practicasHechas, 1);
+  assert.equal(agc.auto, 1);
+  assert.equal(agc.pct, 100);
+});
+
+test('validarDatos: acepta cursos y rechaza una lista mal formada', () => {
+  assert.equal(C.validarDatos({ tableros: [], cursos: [{ title: 'A' }] }), null);
+  assert.equal(C.validarDatos({ tableros: [], cursos: 'no' }), 'D.cursos debe ser un array.');
+  assert.equal(C.validarDatos({ tableros: [], cursos: [{}] }), 'Curso 0 sin título string.');
+});

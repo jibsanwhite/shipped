@@ -73,7 +73,7 @@ def leer_mapas(carpeta):
             (n for n in nodos if n.get("status") == "hecho"),
             key=lambda n: str(n.get("closedAt") or n.get("updatedAt") or ""),
         )
-        tableros.append({
+        tablero = {
             "key": clave,
             "title": d.get("title") or clave,
             "nodes": len(nodos),
@@ -83,7 +83,16 @@ def leer_mapas(carpeta):
             "idea": cuenta.get("idea", 0),
             "bloqueado": cuenta.get("bloqueado", 0),
             "hechos": [n.get("title", "") for n in reversed(hecho_nodos)],
-        })
+        }
+        # Un curso lleva su lista de etapas: el resumen cuenta módulos y prácticas.
+        if d.get("mode") == "course":
+            tablero["mode"] = "course"
+            tablero["nodos"] = [
+                {"title": n.get("title", ""), "status": n.get("status") or "idea",
+                 "kind": n.get("kind") or "", "verify": n.get("verify") or ""}
+                for n in nodos
+            ]
+        tableros.append(tablero)
     tableros.sort(key=lambda t: -t["nodes"])
     return tableros
 
@@ -317,12 +326,16 @@ def main():
         ("github", tableros_github),
     ])
     tableros = excluir(tableros, a.excluir)
+    # Los cursos no son proyectos: van en su propio bloque del resumen.
+    cursos = [t for t in tableros if t.get("mode") == "course"]
+    tableros = [t for t in tableros if t.get("mode") != "course"]
 
     datos = {
         "version": 1,
         "year": a.year,
         "perfil": perfil,
         "tableros": tableros,
+        "cursos": cursos,
         "git": git_de(a.git, a.dias),
     }
     if a.vivo:
@@ -333,7 +346,7 @@ def main():
         f.write("window.SHIPPED = ")
         json.dump(datos, f, ensure_ascii=False, indent=2)
         f.write(";\n")
-    print(f"{a.salida}: {len(tableros)} tableros, "
+    print(f"{a.salida}: {len(tableros)} tableros, {len(cursos)} cursos, "
           f"{sum(t['nodes'] for t in tableros)} casillas, "
           f"{datos['git']['commits']} commits en {datos['git']['repos']} repos")
 

@@ -91,6 +91,52 @@ function agregar(tableros) {
   return agg;
 }
 
+
+
+/* Resumen de un curso: módulos, prácticas y cuántas se comprueban solas. */
+function resumenCurso(curso) {
+  var nodos = (curso && curso.nodos) || [];
+  var r = { modulos: 0, practicas: 0, hechas: 0, practicasHechas: 0, auto: 0, pct: 0, total: nodos.length };
+  nodos.forEach(function (n) {
+    if (!n) return;
+    var esModulo = n.kind === 'modulo';
+    if (esModulo) r.modulos++;
+    else r.practicas++;
+    if (n.status === 'hecho') {
+      r.hechas++;
+      if (!esModulo) r.practicasHechas++;
+    }
+    if (n.verify) r.auto++;
+  });
+  /* El porcentaje mide prácticas cerradas: los módulos son envases, no entregas. */
+  r.pct = r.practicas ? Math.round(100 * r.practicasHechas / r.practicas) : 0;
+  return r;
+}
+
+/* Cursos: se cuentan aparte de los proyectos. Un curso no es un producto sin
+   terminar; es una ruta de aprendizaje con módulos y prácticas. */
+function agregarCursos(cursos) {
+  var list = cursos || [];
+  var agg = { cursos: list.length, modulos: 0, practicas: 0, hechas: 0, practicasHechas: 0, auto: 0, totalNodos: 0 };
+  list.forEach(function (c) {
+    var nodos = (c && c.nodos) || [];
+    agg.totalNodos += nodos.length;
+    nodos.forEach(function (n) {
+      if (!n) return;
+      var esModulo = n.kind === 'modulo';
+      if (esModulo) agg.modulos++;
+      else agg.practicas++;
+      if (n.status === 'hecho') {
+        agg.hechas++;
+        if (!esModulo) agg.practicasHechas++;
+      }
+      if (n.verify) agg.auto++;
+    });
+  });
+  agg.pct = agg.practicas ? Math.round(100 * agg.practicasHechas / agg.practicas) : 0;
+  return agg;
+}
+
 function validarDatos(D) {
   if (!D || typeof D !== 'object') return 'D no es un objeto válido.';
   if (!Array.isArray(D.tableros)) return 'D.tableros debe ser un array.';
@@ -98,6 +144,14 @@ function validarDatos(D) {
     var t = D.tableros[i];
     if (!t || typeof t !== 'object') return 'Tablero ' + i + ' inválido.';
     if (typeof t.title !== 'string') return 'Tablero ' + i + ' sin título string.';
+  }
+  if (D.cursos !== undefined) {
+    if (!Array.isArray(D.cursos)) return 'D.cursos debe ser un array.';
+    for (var j = 0; j < D.cursos.length; j++) {
+      var c = D.cursos[j];
+      if (!c || typeof c !== 'object') return 'Curso ' + j + ' inválido.';
+      if (typeof c.title !== 'string') return 'Curso ' + j + ' sin título string.';
+    }
   }
   return null;
 }
@@ -128,6 +182,7 @@ function desdeTrail(mapa, clavePorDefecto) {
   return {
     key: mapa.key || clavePorDefecto || 'sin-clave',
     title: mapa.title || mapa.key || clavePorDefecto || 'sin título',
+    modo: mapa.mode === 'course' ? 'course' : 'board',
     nodes: nodos.length,
     edges: (mapa.edges || []).length,
     hecho: cuenta.hecho,
@@ -139,7 +194,7 @@ function desdeTrail(mapa, clavePorDefecto) {
 }
 
 if (typeof window !== 'undefined') {
-  window.Calculo = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos, desdeTrail: desdeTrail };
+  window.Calculo = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, agregarCursos: agregarCursos, resumenCurso: resumenCurso, validarDatos: validarDatos, desdeTrail: desdeTrail };
 } else if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, validarDatos: validarDatos, desdeTrail: desdeTrail };
+  module.exports = { pct: pct, madurez: madurez, veredicto: veredicto, diagnostico: diagnostico, agregar: agregar, agregarCursos: agregarCursos, resumenCurso: resumenCurso, validarDatos: validarDatos, desdeTrail: desdeTrail };
 }
